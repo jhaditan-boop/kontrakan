@@ -113,5 +113,31 @@ const DATA_RUMAH = [
       "assets/kontrak3.jfif"
     ],
     video: "assets/kontrak3_1.mp4"
+  },
+  {
+    nomor: 4,
+    jenis: "kontrakan",
+    judul: "Kontrakan",
+    daerah: "Jl. Bantaran VD Tulusrejo Malang",
+    harga: 1000000,
+    periodeHarga: "bulan bisa tahun",
+    jarak: "Kurang lebih 20 menit, 7,8 km",
+    kamarTidur: 2,
+    kamarMandi: 1,
+    fasilitas: [
+      "kamar tidur 2",
+      "Kamar mandi",
+      "Dapur",
+      "Listrik, Air & Wifi (s&k)",
+    ],
+    plus: "dekat dengan kampus ub, poltek, pasar blimbing dan suhat. (bebas sopan, mahasiswa, pasutri)",
+    minus: "",
+    status: "Favorit",
+    whatsapp: "6281200000003", // Ganti dengan nomor WhatsApp pemilik asli
+    mapsUrl: "Jl. Bantaran VD Tulusrejo Malang", // Ganti dengan link Google Maps asli
+    foto: [
+      ""
+    ],
+    video: "assets/kontrakan4.mp4"
   }
 ];
