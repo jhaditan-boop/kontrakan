@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pilihan Kontrakan/Rumah</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <h1 class="site-title">Pilihan Kontrakan/Rumah</h1>
+          <p class="site-subtitle">Daftar rumah yang sedang dipertimbangkan bersama keluarga</p>
+        </div>
+        <div class="summary-strip" aria-label="Ringkasan pilihan rumah">
+          <div class="summary-item">
+            <span class="summary-label">Total pilihan</span>
+            <strong class="summary-value" id="totalCount">0 rumah</strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-item">
+            <span class="summary-label">Rentang harga</span>
+            <strong class="summary-value" id="priceRange">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigasi halaman">
+        <button type="button" class="nav-tab is-active" id="tabAll" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20h13V9.5"></path>
+            <path d="M9.5 20v-5.5h5V20"></path>
+          </svg>
+          <span>Semua rumah</span>
+          <span class="tab-count" id="tabAllCount">0</span>
+        </button>
+
+        <button type="button" class="nav-tab" id="tabLiked" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10v11"></path>
+            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path>
+          </svg>
+          <span>Pilihan kami</span>
+          <span class="tab-count" id="tabLikedCount">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="controls-panel" id="controlsPanel" aria-label="Filter jenis dan urutkan daftar">
+      <div class="controls-row-simple">
+        <div class="control-group">
+          <span class="control-label">Tampilkan</span>
+          <div class="type-tabs" role="group" aria-label="Pilih jenis hunian">
+            <button type="button" class="type-tab is-active" data-type="semua" aria-pressed="true">Semua</button>
+            <button type="button" class="type-tab" data-type="kontrakan" aria-pressed="false">Kontrakan</button>
+            <button type="button" class="type-tab" data-type="rumah" aria-pressed="false">Rumah</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="sortOrder" class="control-label">Urutkan</label>
+          <select id="sortOrder" class="control-select">
+            <option value="nomor">Nomor urut</option>
+            <option value="termurah">Harga termurah</option>
+            <option value="termahal">Harga termahal</option>
+          </select>
+        </div>
+
+        <label class="favorite-filter-toggle">
+          <input type="checkbox" id="filterFavoriteOnly">
+          <span>Hanya yang ditandai favorit</span>
+        </label>
+
+        <div class="controls-right">
+          <span class="result-info" id="resultInfo"></span>
+          <button type="button" class="btn-link" id="btnResetFilters" hidden>Tampilkan semua</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="binus-panel" aria-label="Cek jarak ke BINUS Malang">
+      <div class="binus-panel-head">
+        <h2 class="binus-title">Cek jarak ke BINUS Malang</h2>
+        <p class="binus-subtitle">Tempel alamat, koordinat, atau link Google Maps kontrakan/rumah untuk melihat jarak dan rute ke BINUS Malang.</p>
+      </div>
+      <form class="binus-form binus-form-single" id="binusForm">
+        <div class="control-group binus-address-group">
+          <label for="binusOriginInput" class="control-label">Alamat atau link lokasi</label>
+          <input
+            type="text"
+            id="binusOriginInput"
+            class="control-input"
+            placeholder="Contoh: Jl. Soekarno Hatta No. 12 Malang atau link Google Maps"
+          >
+        </div>
+        <div class="binus-submit-wrap">
+          <button type="submit" class="btn btn-primary binus-submit-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Cek jarak ke BINUS Malang</span>
+          </button>
+        </div>
+      </form>
+      <p class="binus-hint">Catatan: jika memakai link pendek (maps.app.goo.gl), buka dulu linknya di Maps lalu salin alamat atau link lengkapnya.</p>
+
+      <div class="binus-result" id="binusResult" hidden>
+        <div class="binus-result-info">
+          <strong id="binusResultTitle">Rute ke BINUS Malang</strong>
+          <span id="binusResultDistance"></span>
+        </div>
+        <a class="btn btn-primary" id="binusResultLink" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 3h6v6"></path>
+            <path d="M10 14 21 3"></path>
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          </svg>
+          <span>Buka Rute di Google Maps</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="liked-banner" id="likedBanner" hidden>
+      <div class="liked-banner-text">
+        <h2 class="section-heading">Pilihan kami</h2>
+        <p id="likedSummary">Kontrakan dan rumah yang ditandai Suka, diurutkan otomatis dari harga paling murah.</p>
+      </div>
+    </section>
+
+    <section aria-label="Daftar kontrakan dan rumah">
+      <div class="house-sections" id="houseSections"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20h13V9.5"></path>
+          <path d="M9.5 20v-5.5h5V20"></path>
+        </svg>
+        <h2 id="emptyTitle">Belum ada rumah yang sesuai</h2>
+        <p id="emptyDesc">Coba ubah pilihan filter atau tampilkan semua rumah kembali.</p>
+        <button type="button" class="btn btn-primary" id="emptyAction">Tampilkan semua rumah</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Pilihan Suka, Tidak, Favorit, dan catatan tersimpan otomatis di perangkat ini.</p>
+    </div>
+  </footer>
+
+  <!-- Bar mengambang untuk membandingkan rumah -->
+  <div class="compare-bar" id="compareBar" hidden role="region" aria-label="Perbandingan rumah yang dipilih">
+    <div class="container compare-bar-inner">
+      <div class="compare-bar-info">
+        <strong id="compareBarCount">0 rumah dipilih</strong>
+        <span id="compareBarList">Pilih 2 sampai 3 rumah untuk dibandingkan berdampingan</span>
+      </div>
+      <div class="compare-bar-actions">
+        <button type="button" class="btn btn-compare-clear" id="btnCompareClear">Batal</button>
+        <button type="button" class="btn btn-compare-open" id="btnCompareOpen" disabled>Bandingkan sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal detail rumah -->
+  <div class="modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-dialog modal-detail">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-house-num" id="detailNumber">1</span>
+          <div>
+            <p class="modal-status" id="detailStatus" hidden></p>
+            <h2 class="modal-title" id="detailTitle">Judul rumah</h2>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-fav-toggle" id="detailFavBtn" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.75 14.95 8.7l6.58.96-4.76 4.64 1.12 6.55L12 17.76l-5.89 3.09 1.12-6.55L2.47 9.66l6.58-.96L12 2.75Z"></path>
+            </svg>
+            <span id="detailFavLabel">Tandai favorit</span>
+          </button>
+          <button type="button" class="btn btn-close" id="btnCloseDetail" aria-label="Tutup detail rumah">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+            <span>Tutup</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="detailBody">
+        <div class="gallery-section">
+          <div class="gallery-stage">
+            <div class="gallery-track" id="galleryTrack"></div>
+            <button type="button" class="gallery-nav gallery-prev" id="galleryPrev" aria-label="Foto sebelumnya">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" class="gallery-nav gallery-next" id="galleryNext" aria-label="Foto berikutnya">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="gallery-meta">
+            <span id="galleryCounter">Foto 1 dari 1</span>
+            <span class="gallery-hint">Geser ke samping untuk lihat foto lain</span>
+          </div>
+          <div class="gallery-thumbs" id="galleryThumbs"></div>
+        </div>
+
+        <div class="detail-video-section" id="detailVideoSection" hidden>
+          <h3 class="detail-section-title">Video rumah</h3>
+          <div class="video-container" id="detailVideoContainer"></div>
+        </div>
+
+        <div class="detail-price-box">
+          <div>
+            <span class="detail-price-label">Harga sewa</span>
+            <div class="detail-price-row">
+              <strong class="detail-price" id="detailPrice">Rp 0</strong>
+              <span class="detail-period" id="detailPeriod">per tahun</span>
+            </div>
+          </div>
+          <div class="detail-quick-facts">
+            <div class="quick-fact">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <div>
+                <span class="quick-fact-label">Daerah</span>
+                <strong id="detailArea">-</strong>
+              </div>
+            </div>
+            <div class="quick-fact">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6v6l4 2"></path>
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+              <div>
+                <span class="quick-fact-label">Jarak ke kampus/tempat penting</span>
+                <strong id="detailDistance">-</strong>
+              </div>
+            </div>
+            <div class="quick-fact">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"></path>
+                <path d="M2 15h20"></path>
+                <path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path>
+              </svg>
+              <div>
+                <span class="quick-fact-label">Kamar tidur &amp; mandi</span>
+                <strong id="detailRooms">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <h3 class="detail-section-title">Fasilitas</h3>
+          <ul class="facility-list" id="detailFacilities"></ul>
+        </div>
+
+        <div class="pros-cons-grid">
+          <div class="pros-box">
+            <h3>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v8"></path>
+                <path d="M8 12h8"></path>
+              </svg>
+              <span>Kelebihan</span>
+            </h3>
+            <p id="detailPlus">-</p>
+          </div>
+          <div class="cons-box">
+            <h3>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M8 12h8"></path>
+              </svg>
+              <span>Kekurangan</span>
+            </h3>
+            <p id="detailMinus">-</p>
+          </div>
+        </div>
+
+        <div class="detail-block detail-vote-box">
+          <h3 class="detail-section-title">Pendapat orang tua</h3>
+          <div class="vote-row">
+            <button type="button" class="btn-vote btn-vote-like" id="detailVoteLike" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 10v11"></path>
+                <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path>
+              </svg>
+              <span>Suka</span>
+            </button>
+            <button type="button" class="btn-vote btn-vote-dislike" id="detailVoteDislike" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17 14V3"></path>
+                <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path>
+              </svg>
+              <span>Tidak</span>
+            </button>
+          </div>
+          <div class="note-field">
+            <label for="detailNoteInput" class="note-label">Catatan singkat</label>
+            <textarea id="detailNoteInput" class="note-input" rows="3" placeholder="Tulis komentar orang tua tentang rumah ini..."></textarea>
+            <span class="note-saved" id="detailNoteSaved" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-triple">
+        <a class="btn btn-primary btn-action" id="detailWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"></path>
+          </svg>
+          <span>Chat WhatsApp pemilik</span>
+        </a>
+        <a class="btn btn-secondary btn-action" id="detailMapsBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>Buka di Google Maps</span>
+        </a>
+        <a class="btn btn-secondary btn-action" id="detailBinusRouteBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12h18"></path>
+            <path d="m15 6 6 6-6 6"></path>
+          </svg>
+          <span>Rute ke BINUS Malang</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal tabel perbandingan -->
+  <div class="modal-backdrop" id="compareModal" hidden role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-dialog modal-compare">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="compareTitle">Perbandingan rumah</h2>
+          <p class="modal-subtitle">Geser ke samping jika layar kecil</p>
+        </div>
+        <button type="button" class="btn btn-close" id="btnCloseCompare" aria-label="Tutup perbandingan">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+          <span>Tutup</span>
+        </button>
+      </div>
+      <div class="modal-body compare-body">
+        <div class="compare-table-wrap" id="compareTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
