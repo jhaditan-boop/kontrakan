@@ -116,7 +116,7 @@ const DATA_RUMAH = [
   },
   {
     nomor: 4,
-    jenis: "kontrakan",
+    jenis: "kontrakan bisa tahun",
     judul: "Kontrakan",
     daerah: "Jl. Bantaran VD Tulusrejo Malang",
     harga: 1000000,
@@ -139,5 +139,54 @@ const DATA_RUMAH = [
       ""
     ],
     video: "assets/kontrakan4.mp4"
-  }
+  },
+
+    {
+    nomor: 5,
+    jenis: "kontrakan",
+    judul: "Kontrakan Pakis (Ada Garasi)",
+    daerah: "Bulurejo, Saptorenggo, Kec. Pakis, Malang",
+    harga: 12000000,
+    periodeHarga: "tahun",
+    jarak: "13 menitan , sekitar 4,6 km", // Bisa diisi perkiraan jarak/waktu tempuh nanti
+    kamarTidur: 2, // Ganti dengan jumlah kamar tidur asli
+    kamarMandi: 0, // Ganti dengan jumlah kamar mandi asli
+    fasilitas: [
+      "Garasi"
+    ],
+    plus: "",
+    minus: "",
+    status: "",
+    whatsapp: "", // Ganti dengan nomor WhatsApp pemilik asli (awalan 62)
+    mapsUrl: "Bulurejo, Saptorenggo, Kec. Pakis, Kabupaten Malang, Jawa Timur",
+    foto: [
+      ""
+    ],
+    video: "assets/kontrakan5.mp4"
+  },
+    {
+    nomor: 6,
+    jenis: "kontrakan",
+    judul: "Kontrakan Genitri Tirtomoyo",
+    daerah: "Genitri, Tirtomoyo, Kec. Pakis, Malang",
+    harga: 8000000,
+    periodeHarga: "tahun",
+    jarak: "8 menitan, 3 KM", // Bisa diisi perkiraan jarak/waktu tempuh nanti
+    kamarTidur: 2, // Ganti dengan jumlah kamar tidur asli
+    kamarMandi: 0, // Ganti dengan jumlah kamar mandi asli
+    fasilitas: [
+      ""
+    ],
+    plus: "",
+    minus: "",
+    status: "",
+    whatsapp: "628970400649",
+    mapsUrl: "Genitri, Tirtomoyo, Kec. Pakis, Kabupaten Malang, Jawa Timur",
+    foto: [
+      "assets/kontrakan6.jpg"
+    ],
+    video: ""
+  },
+
+
 ];
