@@ -183,7 +183,10 @@ const DATA_RUMAH = [
     whatsapp: "628970400649",
     mapsUrl: "Genitri, Tirtomoyo, Kec. Pakis, Kabupaten Malang, Jawa Timur",
     foto: [
-      "assets/kontrakan6.jpg"
+      "assets/kontrakan6.jpeg",
+      "assets/kotrakan6_1.jpeg",
+      "assets/kotrakan6_2.jpeg",
+      "assets/kotrakan6_3.jpeg",
     ],
     video: ""
   },

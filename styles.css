@@ -1212,6 +1212,7 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   display: block;
+  cursor: zoom-in;
 }
 
 .gallery-nav {
@@ -1610,6 +1611,158 @@ a:focus-visible {
 
 .compare-vote-text.is-disliked {
   color: var(--danger);
+}
+
+/* Lightbox foto layar penuh + zoom */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: rgba(15, 14, 13, 0.96);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: rgba(28, 25, 23, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 2;
+}
+
+.lightbox-counter {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox-zoom-label {
+  min-width: 52px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #E7E5E4;
+}
+
+.btn-lightbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-lightbox:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-lightbox:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-lightbox-close {
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--text);
+}
+
+.btn-lightbox-close:hover {
+  background-color: var(--surface-subtle) !important;
+}
+
+.lightbox-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+  cursor: zoom-in;
+}
+
+.lightbox-img.is-zoomed {
+  cursor: grab;
+}
+
+.lightbox-img.is-dragging {
+  cursor: grabbing;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background-color: rgba(28, 25, 23, 0.78);
+  color: #FFFFFF;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.lightbox-nav:hover:not(:disabled) {
+  background-color: rgba(28, 25, 23, 0.96);
+}
+
+.lightbox-nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.lightbox-prev {
+  left: 12px;
+}
+
+.lightbox-next {
+  right: 12px;
+}
+
+.lightbox-tip {
+  margin: 0;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  font-size: 14px;
+  color: #D6D3D1;
+  background-color: rgba(28, 25, 23, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Notifikasi toast */

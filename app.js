@@ -125,6 +125,17 @@
     compareModal: document.getElementById("compareModal"),
     btnCloseCompare: document.getElementById("btnCloseCompare"),
     compareTableWrap: document.getElementById("compareTableWrap"),
+    lightboxModal: document.getElementById("lightboxModal"),
+    lightboxCounter: document.getElementById("lightboxCounter"),
+    lightboxZoomOut: document.getElementById("lightboxZoomOut"),
+    lightboxZoomLabel: document.getElementById("lightboxZoomLabel"),
+    lightboxZoomIn: document.getElementById("lightboxZoomIn"),
+    lightboxZoomReset: document.getElementById("lightboxZoomReset"),
+    lightboxClose: document.getElementById("lightboxClose"),
+    lightboxStage: document.getElementById("lightboxStage"),
+    lightboxImg: document.getElementById("lightboxImg"),
+    lightboxPrev: document.getElementById("lightboxPrev"),
+    lightboxNext: document.getElementById("lightboxNext"),
     toast: document.getElementById("toast")
   };
 
@@ -796,6 +807,7 @@
         const img = document.createElement("img");
         img.src = src;
         img.alt = `${house.judul} - foto ${idx + 1}`;
+        img.addEventListener("click", () => openLightbox(photos, idx, house.judul));
         attachFallbackOnError(img, src);
         slide.appendChild(img);
         els.galleryTrack.appendChild(slide);
@@ -1204,11 +1216,196 @@
     });
   }, { passive: true });
 
+  // Lightbox foto layar penuh + zoom (tombol, scroll, double-tap, cubit/pinch, geser)
+  const lightboxState = {
+    photos: [],
+    index: 0,
+    title: "",
+    scale: 1,
+    x: 0,
+    y: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    originX: 0,
+    originY: 0,
+    pinchStartDist: 0,
+    pinchStartScale: 1,
+    lastTapTime: 0
+  };
+
+  function applyLightboxTransform() {
+    els.lightboxImg.style.transform =
+      `translate(${lightboxState.x}px, ${lightboxState.y}px) scale(${lightboxState.scale})`;
+    els.lightboxZoomLabel.textContent = `${Math.round(lightboxState.scale * 100)}%`;
+    els.lightboxZoomOut.disabled = lightboxState.scale <= 1;
+    els.lightboxZoomIn.disabled = lightboxState.scale >= 4;
+    els.lightboxZoomReset.hidden = lightboxState.scale <= 1;
+    els.lightboxImg.classList.toggle("is-zoomed", lightboxState.scale > 1);
+  }
+
+  function setLightboxScale(newScale) {
+    const clamped = Math.max(1, Math.min(4, Math.round(newScale * 100) / 100));
+    lightboxState.scale = clamped;
+    if (clamped <= 1) {
+      lightboxState.x = 0;
+      lightboxState.y = 0;
+    }
+    applyLightboxTransform();
+  }
+
+  function showLightboxSlide(idx) {
+    const total = lightboxState.photos.length;
+    if (total === 0) return;
+    lightboxState.index = Math.max(0, Math.min(idx, total - 1));
+    lightboxState.scale = 1;
+    lightboxState.x = 0;
+    lightboxState.y = 0;
+    els.lightboxImg.src = lightboxState.photos[lightboxState.index];
+    els.lightboxImg.alt = `${lightboxState.title} - foto ${lightboxState.index + 1}`;
+    els.lightboxCounter.textContent = total > 1
+      ? `Foto ${lightboxState.index + 1} dari ${total}`
+      : "Foto 1";
+    els.lightboxPrev.hidden = total <= 1;
+    els.lightboxNext.hidden = total <= 1;
+    els.lightboxPrev.disabled = lightboxState.index <= 0;
+    els.lightboxNext.disabled = lightboxState.index >= total - 1;
+    applyLightboxTransform();
+  }
+
+  function openLightbox(photos, startIdx, title) {
+    if (!photos || photos.length === 0) return;
+    lightboxState.photos = photos;
+    lightboxState.title = title || "Foto rumah";
+    showLightboxSlide(startIdx || 0);
+    els.lightboxModal.hidden = false;
+    document.body.classList.add("modal-open");
+    els.lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    els.lightboxModal.hidden = true;
+    els.lightboxImg.src = "";
+    lightboxState.scale = 1;
+    lightboxState.x = 0;
+    lightboxState.y = 0;
+    if (els.detailModal.hidden && els.compareModal.hidden) {
+      document.body.classList.remove("modal-open");
+    }
+  }
+
+  els.lightboxClose.addEventListener("click", closeLightbox);
+  els.lightboxPrev.addEventListener("click", () => showLightboxSlide(lightboxState.index - 1));
+  els.lightboxNext.addEventListener("click", () => showLightboxSlide(lightboxState.index + 1));
+  els.lightboxZoomIn.addEventListener("click", () => setLightboxScale(lightboxState.scale + 0.5));
+  els.lightboxZoomOut.addEventListener("click", () => setLightboxScale(lightboxState.scale - 0.5));
+  els.lightboxZoomReset.addEventListener("click", () => setLightboxScale(1));
+
+  els.lightboxStage.addEventListener("click", (e) => {
+    if (e.target === els.lightboxStage && lightboxState.scale === 1) {
+      closeLightbox();
+    }
+  });
+
+  // Double click di laptop
+  els.lightboxImg.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    setLightboxScale(lightboxState.scale > 1 ? 1 : 2);
+  });
+
+  // Scroll mouse untuk zoom di laptop
+  els.lightboxStage.addEventListener("wheel", (e) => {
+    if (els.lightboxModal.hidden) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.25 : -0.25;
+    setLightboxScale(lightboxState.scale + step);
+  }, { passive: false });
+
+  // Geser (pan) saat zoom memakai mouse
+  els.lightboxImg.addEventListener("mousedown", (e) => {
+    if (lightboxState.scale <= 1) return;
+    e.preventDefault();
+    lightboxState.dragging = true;
+    lightboxState.dragStartX = e.clientX;
+    lightboxState.dragStartY = e.clientY;
+    lightboxState.originX = lightboxState.x;
+    lightboxState.originY = lightboxState.y;
+    els.lightboxImg.classList.add("is-dragging");
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!lightboxState.dragging) return;
+    lightboxState.x = lightboxState.originX + (e.clientX - lightboxState.dragStartX);
+    lightboxState.y = lightboxState.originY + (e.clientY - lightboxState.dragStartY);
+    applyLightboxTransform();
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!lightboxState.dragging) return;
+    lightboxState.dragging = false;
+    els.lightboxImg.classList.remove("is-dragging");
+  });
+
+  // Sentuh layar HP: cubit (pinch-to-zoom), double-tap, dan geser saat zoom
+  function touchDistance(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.hypot(dx, dy);
+  }
+
+  els.lightboxStage.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      lightboxState.dragging = false;
+      lightboxState.pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
+      lightboxState.pinchStartScale = lightboxState.scale;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lightboxState.lastTapTime < 280) {
+        e.preventDefault();
+        setLightboxScale(lightboxState.scale > 1 ? 1 : 2);
+        lightboxState.lastTapTime = 0;
+        return;
+      }
+      lightboxState.lastTapTime = now;
+      if (lightboxState.scale > 1) {
+        lightboxState.dragging = true;
+        lightboxState.dragStartX = e.touches[0].clientX;
+        lightboxState.dragStartY = e.touches[0].clientY;
+        lightboxState.originX = lightboxState.x;
+        lightboxState.originY = lightboxState.y;
+      }
+    }
+  }, { passive: false });
+
+  els.lightboxStage.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && lightboxState.pinchStartDist > 0) {
+      e.preventDefault();
+      const dist = touchDistance(e.touches[0], e.touches[1]);
+      setLightboxScale(lightboxState.pinchStartScale * (dist / lightboxState.pinchStartDist));
+    } else if (e.touches.length === 1 && lightboxState.dragging && lightboxState.scale > 1) {
+      e.preventDefault();
+      lightboxState.x = lightboxState.originX + (e.touches[0].clientX - lightboxState.dragStartX);
+      lightboxState.y = lightboxState.originY + (e.touches[0].clientY - lightboxState.dragStartY);
+      applyLightboxTransform();
+    }
+  }, { passive: false });
+
+  els.lightboxStage.addEventListener("touchend", () => {
+    lightboxState.dragging = false;
+    lightboxState.pinchStartDist = 0;
+  });
+
   // Tombol ESC & panah keyboard
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!els.detailModal.hidden) closeDetail();
+      if (!els.lightboxModal.hidden) closeLightbox();
+      else if (!els.detailModal.hidden) closeDetail();
       else if (!els.compareModal.hidden) closeCompare();
+    } else if (!els.lightboxModal.hidden) {
+      if (e.key === "ArrowLeft") showLightboxSlide(lightboxState.index - 1);
+      if (e.key === "ArrowRight") showLightboxSlide(lightboxState.index + 1);
+      if (e.key === "+" || e.key === "=") setLightboxScale(lightboxState.scale + 0.5);
+      if (e.key === "-") setLightboxScale(lightboxState.scale - 0.5);
     } else if (!els.detailModal.hidden) {
       const tag = document.activeElement ? document.activeElement.tagName : "";
       if (tag === "TEXTAREA" || tag === "INPUT") return;
